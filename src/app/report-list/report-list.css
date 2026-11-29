@@ -1,0 +1,45 @@
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th,
+td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+tr {
+    cursor: pointer;
+}
+
+tr:hover {
+    background: #f5f5f5;
+}
+
+.badge {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.85em;
+}
+
+.badge-new {
+    background: #ffe0b2;
+}
+
+.badge-confirmed {
+    background: #ffcdd2;
+}
+
+.badge-in_review {
+    background: #bbdefb;
+}
+
+.badge-taken_down {
+    background: #c8e6c9;
+}
+
+.badge-false_positive {
+    background: #e0e0e0;
+}

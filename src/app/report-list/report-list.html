@@ -1,0 +1,27 @@
+@if (reports().length>0) {
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>URL</th>
+                <th>Marke</th>
+                <th>Status</th>
+                <th>Gemeldet am</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for(r of reports(); track r.id){
+                <tr (click)="reportSelected.emit(r)">
+                    <td>{{r.id}}</td>
+                    <td>{{r.url}}</td>
+                    <td>{{r.targetBrand}}</td>
+                    <td><span [class]="'badge badge-' + r.status">{{r.status}}</span></td>
+                    <td>{{r.reportedAt | date: 'dd.MM.yyyy HH:mm'}}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+} @else {
+<p>Keine Meldungen vorhanden.</p>
+}
+

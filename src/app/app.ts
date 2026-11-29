@@ -1,12 +1,28 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, signal, computed } from '@angular/core';
+import { PhishingReport } from './report.model';
+import { ReportList } from './report-list/report-list';
+import { MOCK_REPORTS } from './mock-reports';
+
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [ReportList],
   templateUrl: './app.html',
+  styleUrl: './app.css',
+
 })
-export class App {
-  protected readonly title = signal('phishwatch');
+
+
+export class App { 
+  protected reports = signal<PhishingReport[]>(MOCK_REPORTS);
+  protected selected = signal<PhishingReport | null>(null)
+
+  // computed:从其他 signal 派生出来的值,依赖变了会自动重新计算
+  protected newCount = computed(
+    ()=>this.reports().filter((r)=>r.status==='new').length
+  );
+
+  protected onSelect(report: PhishingReport){
+    this.selected.set(report);
+  }
 }
