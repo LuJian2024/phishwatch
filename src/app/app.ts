@@ -1,7 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal,  OnInit, inject } from '@angular/core';
 import { PhishingReport } from './report.model';
 import { ReportList } from './report-list/report-list';
-import { MOCK_REPORTS } from './mock-reports';
+import { ReportApi } from './report-api';
 
 
 @Component({
@@ -13,15 +13,19 @@ import { MOCK_REPORTS } from './mock-reports';
 })
 
 
-export class App { 
-  protected reports = signal<PhishingReport[]>(MOCK_REPORTS);
+export class App implements OnInit {
+  private api = inject(ReportApi);
+
+  protected reports = signal<PhishingReport[]>([]);
+  protected total =signal(0);
   protected selected = signal<PhishingReport | null>(null)
 
-  // computed:从其他 signal 派生出来的值,依赖变了会自动重新计算
-  protected newCount = computed(
-    ()=>this.reports().filter((r)=>r.status==='new').length
-  );
-
+  ngOnInit(){
+    this.api.getReports({page:1, pageSize: 20}).subscribe((page)=>{
+      this.reports.set(page.items);
+      this.total.set(page.total);
+    })
+  }
   protected onSelect(report: PhishingReport){
     this.selected.set(report);
   }
