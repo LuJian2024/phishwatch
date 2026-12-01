@@ -7,6 +7,9 @@ const REPORTS = generateReports(300);
 const SORTABLE = ['id', 'url', 'targetBrand', 'status', 'reportedAt'];
 const STATUSES = ['new', 'in_review', 'confirmed', 'false_positive', 'taken_down'];
 
+// Nur zum Testen: künstliche Verzögerung über Umgebungsvariable
+app.use('/api', (_req,_res,next)=>setTimeout(next,Number(process.env.DELAY_MS ?? 0)))
+
 // 列表:分页 + 排序 + 搜索 + 筛选
 app.get('/api/reports', (req, res) => {
     // 查询参数都来自用户,一律校验后再用
@@ -28,7 +31,7 @@ app.get('/api/reports', (req, res) => {
     list.sort((a, b) => (a[sort] > b[sort] ? dir : a[sort] < b[sort] ? -dir : 0));
 
     const total = list.length;
-    const items = list.slice((page - 1) * pageSize, page * pageSize);
+    const items = list.slice((page - 1) * pageSize, page * pageSize); 
     res.json({ items, total, page, pageSize });
 
 }

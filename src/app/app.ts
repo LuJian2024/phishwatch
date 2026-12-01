@@ -1,32 +1,37 @@
-import { Component, signal,  OnInit, inject } from '@angular/core';
-import { PhishingReport } from './report.model';
+import { AsyncPipe } from '@angular/common';
+import { Component, signal, inject } from '@angular/core';
+import { catchError, map, Observable, of, startWith } from 'rxjs';
+import { LoadState } from './load-state';
+import { PhishingReport, Page } from './report.model';
 import { ReportList } from './report-list/report-list';
 import { ReportApi } from './report-api';
 
+type ReportsState = LoadState<Page<PhishingReport>>;
 
 @Component({
   selector: 'app-root',
-  imports: [ReportList],
+  imports: [ReportList, AsyncPipe],
   templateUrl: './app.html',
   styleUrl: './app.css',
 
 })
 
 
-export class App implements OnInit {
+export class App {
   private api = inject(ReportApi);
 
-  protected reports = signal<PhishingReport[]>([]);
-  protected total =signal(0);
-  protected selected = signal<PhishingReport | null>(null)
+  protected selected = signal<PhishingReport | null>(null);
 
-  ngOnInit(){
-    this.api.getReports({page:1, pageSize: 20}).subscribe((page)=>{
-      this.reports.set(page.items);
-      this.total.set(page.total);
-    })
-  }
-  protected onSelect(report: PhishingReport){
+  protected state$: Observable<ReportsState> = this.api
+    .getReports({ page: 1, pageSize: 20 })
+    .pipe(
+      map((data): ReportsState => ({ kind: 'ready', data })),
+      startWith<ReportsState>({ kind: 'loading' }),
+      catchError((): Observable<ReportsState> =>
+        of({ kind: 'error', message: 'Did Meldungen konnten nicht geladen werden.' })),
+    );
+  
+  protected onSelect(report: PhishingReport) {
     this.selected.set(report);
   }
 }
