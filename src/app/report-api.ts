@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { Observable } from 'rxjs';
-import { Page, PhishingReport, ReportQuery } from './report.model';
+import { Page, PhishingReport, ReportQuery,Stats } from './report.model';
 import { ValueChangeEvent } from '@angular/forms';
 
 @Service()
@@ -26,6 +26,10 @@ export class ReportApi {
     
     getBrands():Observable<string[]>{
         return this.http.get<string[]>('/api/brands');
+    }
+
+    getStats():Observable<Stats>{
+        return this.http.get<Stats>('/api/stats');
     }
 }
 

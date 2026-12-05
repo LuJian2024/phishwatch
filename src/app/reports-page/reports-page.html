@@ -1,0 +1,60 @@
+@if (vm$ | async; as vm) {
+  <div class="filters" role="search">
+    <label>
+      Suche
+      <input type="search" [formControl]="searchControl" placeholder="URL oder Marke" />
+    </label>
+
+    <label>
+      Status
+      <select #statusSelect
+              (change)="updateQuery({ status: statusSelect.value || null, page: null })">
+        <option value="" [selected]="!vm.query.status">Alle</option>
+        @for (s of statuses; track s) {
+          <option [value]="s" [selected]="vm.query.status === s">{{ s }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Marke
+      <select #brandSelect
+              (change)="updateQuery({ brand: brandSelect.value || null, page: null })">
+        <option value="" [selected]="!vm.query.brand">Alle</option>
+        @for (b of vm.meta.brands; track b) {
+          <option [value]="b" [selected]="vm.query.brand === b">{{ b }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (vm.meta.stats; as stats) {
+    <p>{{ stats.total }} Meldungen insgesamt, davon {{ stats.byStatus['new'] }} neu</p>
+  }
+
+  @let list = vm.list;
+  @if (list.kind === 'loading') {
+    <p role="status">Lade Meldungen …</p>
+  } @else if (list.kind === 'error') {
+    <p role="alert">{{ list.message }}</p>
+  } @else {
+    @let page = vm.query.page ?? 1;
+    @let pages = pageCount(list.data.total);
+
+    <p>{{ list.data.total }} Treffer</p>
+    <app-report-list [reports]="list.data.items" (reportSelected)="onSelect($event)" />
+
+    <nav aria-label="Seitennavigation">
+      <button type="button" (click)="goToPage(page - 1)" [disabled]="page <= 1">Zurück</button>
+      <span>Seite {{ page }} von {{ pages }}</span>
+      <button type="button" (click)="goToPage(page + 1)" [disabled]="page >= pages">Weiter</button>
+    </nav>
+  }
+
+  @if (selected(); as s) {
+    <section>
+      <h2>Ausgewählt: #{{ s.id }}</h2>
+      <p>{{ s.targetBrand }} - {{ s.status }}</p>
+    </section>
+  }
+}

@@ -1,9 +1,7 @@
-export type ReportStatus=
-| 'new'
-| 'in_review'
-| 'confirmed'
-| 'false_positive'
-| 'taken_down';
+export const REPORT_STATUSES=['new','in_review','confirmed','false_positive','taken_down'] as const;
+
+export type ReportStatus=(typeof REPORT_STATUSES)[number];
+
 
 export type ReportSource='citizen'|'company'|'authority';
 
@@ -32,4 +30,9 @@ export interface ReportQuery{
     q?: string;
     status?: ReportStatus;
     brand?: string;
+}
+
+export interface Stats{
+    total: number;
+    byStatus: Record<ReportStatus, number>;
 }

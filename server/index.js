@@ -49,4 +49,10 @@ app.get('/api/brands', (_req,res)=>{
     res.json([...new Set(REPORTS.map((r)=>r.targetBrand))].sort())
 })
 
+app.get('/api/stats', (_req, res) => {
+  const byStatus = Object.fromEntries(STATUSES.map((s) => [s, 0]));
+  for (const r of REPORTS) byStatus[r.status]++;
+  res.json({ total: REPORTS.length, byStatus });
+});
+
 app.listen(3000,()=>console.log('API läuft auf http://localhost:3000'))
